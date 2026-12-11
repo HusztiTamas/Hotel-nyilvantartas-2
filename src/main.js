@@ -1,6 +1,6 @@
 import "bootstrap/dist/css/bootstrap.min.css";
 import "./style.css";
-import { getHotelek, postHotel, deleteHotel } from "./app.js";
+import { getHotelek, postHotel, deleteHotel, patchHotel } from "./app.js";
 
 async function listazas() {
   const hotelek = await getHotelek();
@@ -12,17 +12,60 @@ async function listazas() {
     const nev = document.createElement("td");
     nev.textContent = hotel.nev;
     const ar = document.createElement("td");
-    ar.textContent = hotel.ar + "Ft";
+    const arSzoveg = document.createElement("span");
+    arSzoveg.textContent = hotel.ar + "Ft";
+    if (hotel.ar >= 30000) {
+      arSzoveg.className = "text-danger fw-bold";
+    } else {
+      arSzoveg.className = "text-success";
+    }
+    const csokkentGomb = document.createElement("button");
+    csokkentGomb.textContent = "-";
+    csokkentGomb.className = "btn btn-danger btn-sm mx-2";
+    csokkentGomb.addEventListener("click", () => {
+      arModositas(hotel.id, hotel.ar - 1);
+    });
+    const novelGomb = document.createElement("button");
+    novelGomb.textContent = "+";
+    novelGomb.className = "btn btn-success btn-sm";
+    novelGomb.addEventListener("click", () => {
+      arModositas(hotel.id, hotel.ar + 1);
+    });
+    ar.appendChild(arSzoveg);
+    ar.appendChild(csokkentGomb);
+    ar.appendChild(novelGomb);
 
     const elerheto = document.createElement("td");
-    elerheto.textContent = hotel.elerheto ? "Igen" : "Nem";
+    const elerhetoGomb = document.createElement("button");
+    if (hotel.elerheto) {
+      elerhetoGomb.textContent = "Igen";
+      elerhetoGomb.className = "btn btn-success";
+    } else {
+      elerhetoGomb.textContent = "Nem";
+      elerhetoGomb.className = "btn btn-danger";
+    }
+    elerhetoGomb.addEventListener("click", () => {
+      elerhetoModositas(hotel.id, hotel.elerheto);
+    });
+    elerheto.appendChild(elerhetoGomb);
 
     const csillagok = document.createElement("td");
     csillagok.textContent = "★".repeat(hotel.csillagok);
     csillagok.className = "text-warning fw-bold";
 
     const wellness = document.createElement("td");
-    wellness.textContent = hotel.wellness ? "Igen" : "Nem";
+    const wellnessGomb = document.createElement("button");
+    if (hotel.wellness) {
+      wellnessGomb.textContent = "Igen";
+      wellnessGomb.className = "btn btn-success";
+    } else {
+      wellnessGomb.textContent = "Nem";
+      wellnessGomb.className = "btn btn-danger";
+    }
+    wellnessGomb.addEventListener("click", () => {
+      wellnessModositas(hotel.id, hotel.wellness);
+    });
+    wellness.appendChild(wellnessGomb);
 
     const muvelet = document.createElement("td");
     const torlesGomb = document.createElement("button");
@@ -95,6 +138,43 @@ async function torles(id) {
     } else {
       alert("Sikertelen törlés!");
     }
+  }
+}
+
+async function elerhetoModositas(id, elerheto) {
+  const sikeres = await patchHotel(id, {
+    elerheto: !elerheto,
+  });
+  if (sikeres) {
+    await listazas();
+  } else {
+    alert("Sikertelen módosítás!");
+  }
+}
+
+async function wellnessModositas(id, wellness) {
+  const sikeres = await patchHotel(id, {
+    wellness: !wellness,
+  });
+  if (sikeres) {
+    await listazas();
+  } else {
+    alert("Sikertelen wellness módosítás!");
+  }
+}
+
+async function arModositas(id, ujAr) {
+  if (ujAr < 1) {
+    alert("Az ár nem lehet kisebb 1 Ft-nál!");
+    return;
+  }
+  const sikeres = await patchHotel(id, {
+    ar: ujAr,
+  });
+  if (sikeres) {
+    await listazas();
+  } else {
+    alert("Sikertelen ármódosítás!");
   }
 }
 

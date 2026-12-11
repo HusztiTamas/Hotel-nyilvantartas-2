@@ -23,3 +23,14 @@ export async function deleteHotel(id) {
   });
   return response.ok;
 }
+export async function patchHotel(id, adat) {
+  const response = await fetch(API_URL + "/" + id, {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(adat),
+  });
+
+  return response.ok;
+}

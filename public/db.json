@@ -23,6 +23,15 @@
       "elerheto": true,
       "csillagok": 5,
       "wellness": true
+    },
+    {
+      "nev": "kisebbmint1fttest",
+      "ar": 1,
+      "csillagok": 1,
+      "elerheto": true,
+      "wellness": true,
+      "id": "qiTejgDTLjk"
     }
-  ]
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
 }
